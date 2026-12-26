@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050507" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Daily Routine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- Ambient 3D Ribbon Glow Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ribbon-arc arc-1"></div>
+    <div class="ribbon-arc arc-2"></div>
+  </div>
+
+  <!-- Floating Pill Navbar (matching reference) -->
+  <header class="floating-nav-wrap">
+    <nav class="floating-nav" aria-label="Primary Navigation">
+      <a href="#hero" class="nav-brand">
+        <span class="brand-dot"></span>
+        <span> Nilesh Patil </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#today-section" class="nav-link">Today</a>
+        <a href="#workout-section" class="nav-link">Workouts</a>
+        <a href="#diet-section" class="nav-link">Diet Chart</a>
+        <a href="#alarms-section" class="nav-link">Alarms</a>
+        <a href="#dashboard-section" class="nav-link">Dashboard</a>
+      </div>
+
+      <div class="nav-right">
+        <div class="rest-pill" id="restTimerPill" title="Rest Timer (30s / 60s / 90s)">
+          <span id="restTimerDisplay">01:00</span>
+          <button type="button" class="pill-mini" onclick="startRestTimer(30)">30s</button>
+          <button type="button" class="pill-mini" onclick="startRestTimer(60)">60s</button>
+          <button type="button" class="pill-mini" onclick="startRestTimer(90)">90s</button>
+          <button type="button" class="pill-mini stop" onclick="stopRestTimer()" id="stopRestBtn"
+            style="display:none;">✕</button>
+        </div>
+        <a href="#alarms-section" class="nav-cta" id="nextAlarmTag">⏰ Next: --:--</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="hero" class="hero-section">
+      <div class="hero-left">
+        <div class="hero-badge">✦ 70 KG · 171 CM · 19:00 – 20:30 ROUTINE</div>
+        <h1 class="hero-heading">
+          <span class="heading-bright">Daily Routine</span>
+        </h1>
+        <p class="hero-copy">
+          Structured machine &amp; dumbbell training paired with a clean, no-lunch 7-day nutrition schedule and built-in
+          audio alarms.
+        </p>
+        <div class="hero-actions">
+          <a href="#today-section" class="btn-glass">Today's Session</a>
+          <a href="#diet-section" class="btn-silver">View Diet Chart</a>
+        </div>
+      </div>
+
+      <!-- Floating Glass Cards (matching reference hero cards) -->
+      <div class="hero-right">
+        <div class="glass-float-card card-tilt-1">
+          <div class="float-label">LIVE CLOCK &amp; GOAL</div>
+          <div class="float-big" id="liveClock">--:--:--</div>
+          <div class="float-sub">Stay fit</div>
+        </div>
+        <div class="glass-float-card card-tilt-center">
+          <div class="float-label">TODAY PROGRESS</div>
+          <div class="float-big" id="heroTodayPct">0%</div>
+          <div class="float-sub" id="heroTodayText">0 / 0 Exercises · 0 / 4 Meals</div>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="heroTodayFill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TODAY'S BENTO DASHBOARD ==================== -->
+    <section id="today-section" class="section-wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">● Daily Overview</span>
+          <h2>Today's Plan</h2>
+        </div>
+        <div class="day-switcher">
+          <label for="todayDaySelect">Day:</label>
+          <select id="todayDaySelect" class="dark-select"></select>
+        </div>
+      </div>
+
+      <div class="bento-grid-2">
+        <!-- Today's Diet Bento Card -->
+        <div class="bento-card">
+          <div class="bento-head">
+            <div>
+              <h3>Today's Diet</h3>
+              <p class="muted-sm">Breakfast · Snacks · Black Coffee · Dinner</p>
+            </div>
+          </div>
+          <div class="today-diet-stack" id="todayDietList"></div>
+        </div>
+
+        <!-- Hydration & Daily Timing Bento Card -->
+        <div class="bento-card">
+          <div class="bento-head">
+            <div>
+              <h3>Hydration &amp; Schedule</h3>
+              <p class="muted-sm" id="todayWaterBadge">0 / 3000 ml</p>
+            </div>
+            <div class="water-btns">
+              <button type="button" class="btn-glass-sm" onclick="changeWater(-250)">-250ml</button>
+              <button type="button" class="btn-silver-sm" onclick="changeWater(250)">+250ml</button>
+            </div>
+          </div>
+          <div class="water-bar-wrap">
+            <div class="mini-progress-track">
+              <div class="mini-progress-fill" id="todayWaterFill" style="width: 0%"></div>
+            </div>
+            <span class="muted-sm" id="todayWaterText">0 glasses (Goal: 12 × 250 ml)</span>
+          </div>
+          <div class="timing-bento-list" id="todayTimingList"></div>
+        </div>
+      </div>
+
+      <!-- Today's Workout Showcase -->
+      <div class="bento-card" style="margin-top: 40px;">
+        <div class="bento-head">
+          <div>
+            <h3 id="todayWorkoutHeader">Today's Workout</h3>
+            <p class="muted-sm">Equipment, sets, reps &amp; form cues</p>
+          </div>
+          <span class="silver-chip" id="todayWorkoutProgress">0 / 0 Done</span>
+        </div>
+        <div class="exercises-bento-grid" id="todayWorkoutGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7-DAY WORKOUT SHOWCASE ==================== -->
+    <section id="workout-section" class="section-wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">● Training Split</span>
+          <h2>7-Day Workout Plan</h2>
+        </div>
+        <div class="section-controls">
+          <select id="dayFilterSelect" class="dark-select" aria-label="Filter by Day">
+            <option value="all">All 7 Days</option>
+            <option value="monday">Monday – Chest + Triceps</option>
+            <option value="tuesday">Tuesday – Back + Biceps</option>
+            <option value="wednesday">Wednesday – Legs</option>
+            <option value="thursday">Thursday – Shoulders + Abs</option>
+            <option value="friday">Friday – Upper Body</option>
+            <option value="saturday">Saturday – Light Full Body + Cardio</option>
+            <option value="sunday">Sunday – Rest Day</option>
+          </select>
+          <button type="button" class="btn-glass-sm" onclick="resetWeeklyWorkout()">Reset Week</button>
+        </div>
+      </div>
+
+      <!-- Profile Bento Strip -->
+      <div class="profile-bento-strip" id="profileGrid"></div>
+
+      <!-- 7-Day Sections -->
+      <div class="days-stack" id="daysContainer"></div>
+    </section>
+
+    <!-- ==================== 7-DAY DIET CHART ==================== -->
+    <section id="diet-section" class="section-wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">● Nutrition Matrix</span>
+          <h2>7-Day Diet Chart</h2>
+        </div>
+      </div>
+
+      <div class="bento-card table-card">
+        <div class="table-scroll">
+          <table class="dark-diet-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Breakfast</th>
+                <th>Snacks</th>
+                <th>Pre-Workout</th>
+                <th>Dinner</th>
+              </tr>
+            </thead>
+            <tbody id="dietTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ALARMS & FITNESS TIPS ==================== -->
+    <section id="alarms-section" class="section-wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">● Smart Reminders</span>
+          <h2>Alarms &amp; Essential Tips</h2>
+        </div>
+        <div class="section-controls">
+          <button type="button" class="btn-glass-sm" onclick="requestNotificationPermission()" id="notifPermBtn">🔔
+            Enable Notifications</button>
+          <button type="button" class="btn-silver-sm" onclick="testAlarmSound()">🔊 Test Sound</button>
+        </div>
+      </div>
+
+      <div class="bento-grid-2">
+        <!-- Alarms List -->
+        <div class="bento-card">
+          <div class="bento-head">
+            <h3>Scheduled Alarms</h3>
+            <span class="muted-sm">Audio + Popup</span>
+          </div>
+          <div id="alarmList" class="alarm-stack"></div>
+        </div>
+
+        <!-- Add Custom Alarm -->
+        <form class="bento-card" id="addAlarmForm">
+          <div class="bento-head">
+            <h3>Create New Alarm</h3>
+            <span class="muted-sm">24h format</span>
+          </div>
+          <div class="form-stack">
+            <div class="form-group">
+              <label for="alarmTime">Alarm Time</label>
+              <input type="time" id="alarmTime" required />
+            </div>
+            <div class="form-group">
+              <label for="alarmLabel">Reminder Label</label>
+              <input type="text" id="alarmLabel" placeholder="e.g., Black Coffee / Drink Water" required />
+            </div>
+            <div class="form-group">
+              <label for="alarmCategory">Category</label>
+              <select id="alarmCategory">
+                <option value="Gym">🏋️ Gym</option>
+                <option value="Diet">🥗 Diet</option>
+                <option value="Water">💧 Water</option>
+                <option value="Recovery">🛌 Recovery</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-silver full-width">Save Alarm</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Essential Fitness Tips Bento Row -->
+      <div class="tips-bento-grid" id="fitnessTipsGrid"></div>
+    </section>
+
+    <!-- ==================== ANALYTICS DASHBOARD (LAST) ==================== -->
+    <section id="dashboard-section" class="section-wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">● Performance Overview</span>
+          <h2>Dashboard</h2>
+        </div>
+        <span class="silver-chip">70 kg · 171 cm · 19:00–20:30</span>
+      </div>
+
+      <!-- KPI Bento Row -->
+      <div class="dash-kpi-grid">
+        <div class="bento-card kpi-card">
+          <span class="float-label">WORKOUTS COMPLETED</span>
+          <div class="float-big" id="dashWorkoutStat">0 / 0</div>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="dashWorkoutBar" style="width: 0%"></div>
+          </div>
+          <span class="muted-sm" id="dashWorkoutPct">0% weekly target</span>
+        </div>
+
+        <div class="bento-card kpi-card">
+          <span class="float-label">DIET ADHERENCE</span>
+          <div class="float-big" id="dashDietStat">0 / 28</div>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="dashDietBar" style="width: 0%"></div>
+          </div>
+          <span class="muted-sm" id="dashDietPct">0% meals tracked</span>
+        </div>
+
+        <div class="bento-card kpi-card">
+          <span class="float-label">HYDRATION TODAY</span>
+          <div class="float-big" id="dashWaterStat">0 ml</div>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="dashWaterBar" style="width: 0%"></div>
+          </div>
+          <span class="muted-sm" id="dashWaterPct">0% of 3,000 ml goal</span>
+        </div>
+
+        <div class="bento-card kpi-card">
+          <span class="float-label">ACTIVE ALARMS</span>
+          <div class="float-big" id="dashAlarmStat">0</div>
+          <span class="muted-sm" id="dashNextAlarm">Next: --:--</span>
+        </div>
+      </div>
+
+      <!-- 7-Day Consistency Matrix -->
+      <div class="bento-card" style="margin-top: 20px;">
+        <div class="bento-head">
+          <div>
+            <h3>7-Day Consistency Breakdown</h3>
+            <p class="muted-sm">Workout &amp; Diet completion across Monday–Sunday</p>
+          </div>
+          <span class="muted-sm">Live Synced</span>
+        </div>
+        <div class="dash-week-grid" id="dashWeekGrid"></div>
+      </div>
+
+      <!-- Monthly Activity Dashboard (All Activity) -->
+      <div class="bento-card" style="margin-top: 20px;">
+        <div class="bento-head">
+          <div>
+            <h3>Monthly Activity Dashboard</h3>
+            <p class="muted-sm">All daily workout, diet &amp; hydration activity across the month</p>
+          </div>
+          <div class="month-nav">
+            <button type="button" class="btn-glass-sm" onclick="changeMonth(-1)" aria-label="Previous Month">‹</button>
+            <span class="silver-chip" id="monthlyTitle">Month Year</span>
+            <button type="button" class="btn-glass-sm" onclick="changeMonth(1)" aria-label="Next Month">›</button>
+          </div>
+        </div>
+
+        <div class="month-summary-strip">
+          <div class="month-stat">
+            <span class="float-label">ACTIVE DAYS</span>
+            <strong id="monthActiveDays">0 / 31</strong>
+          </div>
+          <div class="month-stat">
+            <span class="float-label">AVG CONSISTENCY</span>
+            <strong id="monthAvgPct">0%</strong>
+          </div>
+          <div class="month-stat">
+            <span class="float-label">BEST STREAK</span>
+            <strong id="monthStreak">0 days</strong>
+          </div>
+        </div>
+
+        <div class="month-weekdays">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="month-calendar-grid" id="monthCalendarGrid"></div>
+        <div class="month-day-detail muted-sm" id="monthDayDetail">Click any day above to view its Workout, Diet &amp;
+          Water summary.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alarm Ringing Modal -->
+  <div class="alarm-modal-backdrop" id="alarmModal" aria-hidden="true">
+    <div class="alarm-modal">
+      <div class="alarm-pulse">⏰</div>
+      <span class="silver-chip" id="alarmModalCategory">REMINDER</span>
+      <h2 id="alarmModalTitle">Time for Gym!</h2>
+      <p id="alarmModalTime">19:00</p>
+      <div class="alarm-modal-actions">
+        <button type="button" class="btn-glass" onclick="snoozeActiveAlarm()">Snooze 5 min</button>
+        <button type="button" class="btn-silver" onclick="dismissActiveAlarm()">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p class="footer-credit">Designed &amp; Built by Nilesh Bajirao Patil <span class="footer-heart">❤️</span></p>
+    <p class="footer-copy">© 2027 - All rights reserved.</p>
+  </footer>
+
+  <!-- Native Mobile Bottom App Bar (visible <= 768px) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="#today-section" class="m-nav-item active" data-section="today-section">
+      <span class="m-nav-icon">🏠</span>
+      <span class="m-nav-label">Today</span>
+    </a>
+    <a href="#workout-section" class="m-nav-item" data-section="workout-section">
+      <span class="m-nav-icon">🏋️</span>
+      <span class="m-nav-label">Workout</span>
+    </a>
+    <a href="#diet-section" class="m-nav-item" data-section="diet-section">
+      <span class="m-nav-icon">🥗</span>
+      <span class="m-nav-label">Diet</span>
+    </a>
+    <a href="#alarms-section" class="m-nav-item" data-section="alarms-section">
+      <span class="m-nav-icon">⏰</span>
+      <span class="m-nav-label">Alarms</span>
+    </a>
+    <a href="#dashboard-section" class="m-nav-item" data-section="dashboard-section">
+      <span class="m-nav-icon">📊</span>
+      <span class="m-nav-label">Stats</span>
+    </a>
+  </nav>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
